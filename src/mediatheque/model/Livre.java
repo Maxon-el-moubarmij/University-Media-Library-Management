@@ -25,6 +25,7 @@ public class Livre extends Document {
         this.nombrePages = 0;
     }
 
+    // Check the book-specific values before super(...) increments nbDocuments.
     private static int verifier(int code, String auteur, int nombrePages) {
         Validation.nom(auteur, "Author");
         Validation.positif(nombrePages, "Number of pages");
@@ -46,6 +47,13 @@ public class Livre extends Document {
     public final void setNombrePages(int nombrePages) {
         this.nombrePages = Validation.positif(nombrePages, "Number of pages");
     }
+
+    /*
+     * Part II - Attempt to override a final method, question 5
+     * @Override public String getIdentification() { return "BOOK-" + getCode(); }
+     * javac rejects this override because Document.getIdentification() is final.
+     * Livre inherits it and can call it, but cannot change its implementation.
+     */
 
     @Override
     public void afficherDetails() {

@@ -1,7 +1,5 @@
 package mediatheque.application;
 
-import java.lang.ref.WeakReference;
-
 import mediatheque.model.Document;
 import mediatheque.model.Empruntable;
 import mediatheque.model.Livre;
@@ -11,11 +9,11 @@ import mediatheque.service.RegleEmprunt;
 
 public class DemonstrationPOO {
 
-    public void executer() {
-        System.out.println("\n-- Static members (no object needed) --");
+    public void executer(Mediatheque.Statistiques statistiques) {
+        System.out.println("\n-- Static members and catalogue totals --");
         System.out.println("Library: " + Mediatheque.getNomMediatheque());
         Document.afficherNombreDocuments();
-        new Mediatheque.Statistiques().afficherTout();
+        statistiques.afficherTout();
 
         System.out.println("\n-- Polymorphism and toString() --");
         Document[] exemples = {
@@ -30,6 +28,7 @@ public class DemonstrationPOO {
         exemples[1].afficherDetails();
 
         System.out.println("\n-- equals() --");
+        // Part VI - Two books share code 901. equals() is true although == is false.
         System.out.println("First equals third (same code 901)? " + exemples[0].equals(exemples[2]));
         System.out.println("First equals second?                " + exemples[0].equals(exemples[1]));
         System.out.println("First == third (same object)?       " + (exemples[0] == exemples[2]));
@@ -45,23 +44,22 @@ public class DemonstrationPOO {
         historique.afficherHistorique();
 
         System.out.println("\n-- Object life cycle and Garbage Collector --");
-        demontrerRamasseMiettes();
+        demontrerRamasseMiettes(exemples);
     }
 
     /*
-     * Q (Part IV) When the last strong reference to an object is removed, the program
-     * can no longer reach it. The Garbage Collector frees the memory of unreachable
-     * objects automatically. System.gc() is only a request: the JVM decides when.
+     * Part IV - Object life cycle and garbage collection
+     * The array holds the only references to the journal and the third book.
+     * Setting these entries to null makes both objects unreachable. The garbage
+     * collector can now reuse their memory. The first book is still accessible.
+     * We can observe the empty entries, but we cannot tell when memory is freed.
+     * Even System.gc() would only request collection.
      */
-    private void demontrerRamasseMiettes() {
-        Document garde = new Livre(903, "Kept Book", 2019, "Grace Hopper", 200);
-        Document jete = new Revue(904, "Dropped Journal", 2018, 2, "Weekly");
-        WeakReference<Document> temoinGarde = new WeakReference<>(garde);
-        WeakReference<Document> temoinJete = new WeakReference<>(jete);
-        jete = null;
-        System.gc();
-        System.out.println("Referenced object still in memory?   " + (temoinGarde.get() != null));
-        System.out.println("Unreferenced object still in memory? " + (temoinJete.get() != null));
-        System.out.println("Kept object is usable: " + garde);
+    private void demontrerRamasseMiettes(Document[] exemples) {
+        exemples[1] = null;
+        exemples[2] = null;
+        System.out.println("Journal reference: " + exemples[1]);
+        System.out.println("Third document reference: " + exemples[2]);
+        System.out.println("First book still available in the array: " + exemples[0].getTitre());
     }
 }

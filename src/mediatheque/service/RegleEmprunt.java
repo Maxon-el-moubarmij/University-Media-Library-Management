@@ -7,11 +7,12 @@ import mediatheque.model.Adherent;
 import mediatheque.model.Empruntable;
 
 /*
- * Q (Part II / VIII) Inheriting from RegleEmprunt, e.g. class X extends RegleEmprunt:
- * compile error "cannot inherit from final RegleEmprunt".
- *
- * Benefit of final here: no subclass can weaken or replace the borrowing rules,
- * so every part of the program applies exactly the same conditions.
+ * Part II (questions 3-4) and Part VIII (questions 3-4)
+ * class AutreRegle extends RegleEmprunt { }
+ * javac reports "cannot inherit from final RegleEmprunt". The final modifier
+ * prevents a subclass from hiding the static checks behind different rules.
+ * javac also reports that the constructor is private. The static final int
+ * constants fix the duration and loan limit for all calls to this class.
  */
 public final class RegleEmprunt {
 

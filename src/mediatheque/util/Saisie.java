@@ -1,7 +1,6 @@
 package mediatheque.util;
 
 import java.util.Scanner;
-import java.util.function.Function;
 
 public class Saisie {
 
@@ -22,28 +21,65 @@ public class Saisie {
         return valeur;
     }
 
-    public <T> T lire(String invite, Function<String, T> convertisseur) {
+    // Part V - Read a complete line for every answer so that numeric input
+    // never leaves a pending newline. Invalid data repeats only this prompt.
+    private int entier(String invite) {
         while (true) {
-            String valeur = ligne(invite);
             try {
-                return convertisseur.apply(valeur);
+                return Integer.parseInt(ligne(invite));
             } catch (NumberFormatException e) {
                 System.out.println("  ! Please enter a whole number.");
+            }
+        }
+    }
+
+    public int entierPositif(String invite, String champ) {
+        while (true) {
+            try {
+                return Validation.positif(entier(invite), champ);
             } catch (IllegalArgumentException e) {
                 System.out.println("  ! " + e.getMessage());
             }
         }
     }
 
-    public int entierPositif(String invite, String champ) {
-        return lire(invite, v -> Validation.positif(Integer.parseInt(v), champ));
-    }
-
     public int annee(String invite) {
-        return lire(invite, v -> Validation.annee(Integer.parseInt(v)));
+        while (true) {
+            try {
+                return Validation.annee(entier(invite));
+            } catch (IllegalArgumentException e) {
+                System.out.println("  ! " + e.getMessage());
+            }
+        }
     }
 
     public String texte(String invite, String champ) {
-        return lire(invite, v -> Validation.texte(v, champ));
+        while (true) {
+            try {
+                return Validation.texte(ligne(invite), champ);
+            } catch (IllegalArgumentException e) {
+                System.out.println("  ! " + e.getMessage());
+            }
+        }
+    }
+
+    public String nom(String invite, String champ) {
+        while (true) {
+            try {
+                return Validation.nom(ligne(invite), champ);
+            } catch (IllegalArgumentException e) {
+                System.out.println("  ! " + e.getMessage());
+            }
+        }
+    }
+
+    public String email(String invite) {
+        while (true) {
+            try {
+                return Validation.email(ligne(invite));
+            } catch (IllegalArgumentException e) {
+                System.out.println("  ! " + e.getMessage());
+            }
+        }
     }
 }

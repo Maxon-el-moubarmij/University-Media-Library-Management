@@ -1,6 +1,7 @@
 package mediatheque.model;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class Emprunt {
 
@@ -8,8 +9,8 @@ public class Emprunt {
     private final LocalDate dateRetourPrevue;
 
     public Emprunt(Adherent adherent, LocalDate dateRetourPrevue) {
-        this.adherent = adherent;
-        this.dateRetourPrevue = dateRetourPrevue;
+        this.adherent = Objects.requireNonNull(adherent, "Member");
+        this.dateRetourPrevue = Objects.requireNonNull(dateRetourPrevue, "Due date");
     }
 
     public Adherent getAdherent() {

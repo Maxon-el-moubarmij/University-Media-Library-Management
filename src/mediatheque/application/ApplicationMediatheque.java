@@ -18,6 +18,11 @@ import mediatheque.util.AnnulationException;
 import mediatheque.util.Saisie;
 import mediatheque.util.Validation;
 
+/*
+ * Part I - GestionMediatheque starts in mediatheque.application. The model
+ * package defines documents, members and loans. The service package manages
+ * the catalogue and rules. The util package handles input and validation.
+ */
 public class ApplicationMediatheque {
 
     private static final String LIGNE = "============================================================";
@@ -32,6 +37,8 @@ public class ApplicationMediatheque {
     public static void main(String[] args) {
         afficherAccueil();
         System.out.println("Contents at startup:");
+        // Part VIII - This static nested class can be used before the application
+        // constructs the Mediatheque held in its instance field.
         new Mediatheque.Statistiques().afficherTout();
         try (Scanner scanner = new Scanner(System.in)) {
             new ApplicationMediatheque(new Saisie(scanner)).demarrer();
@@ -54,6 +61,8 @@ public class ApplicationMediatheque {
         System.out.println("Goodbye.");
     }
 
+    // Part V - Options 1 to 10 follow the assignment order. The remaining
+    // options expose member details, histories, removal, examples and help.
     private boolean traiter(String choix) {
         System.out.println();
         switch (choix) {
@@ -71,7 +80,7 @@ public class ApplicationMediatheque {
             case "12": afficherHistoriqueGeneral(); break;
             case "13": afficherHistoriqueDocument(); break;
             case "14": supprimer(); break;
-            case "15": new DemonstrationPOO().executer(); break;
+            case "15": new DemonstrationPOO().executer(mediatheque.statistiques()); break;
             case "16": afficherAide(); break;
             default: System.out.println("Unknown choice. Enter a number from 1 to 16.");
         }
@@ -82,7 +91,7 @@ public class ApplicationMediatheque {
         System.out.println(LIGNE);
         System.out.println("   " + Mediatheque.getNomMediatheque().toUpperCase());
         System.out.println(LIGNE);
-        System.out.println("This program can:");
+        System.out.println("Data is kept for this session only. You can:");
         System.out.println("  - register books, journals, students and teachers");
         System.out.println("  - display and search documents");
         System.out.println("  - lend and take back documents");
@@ -126,20 +135,20 @@ public class ApplicationMediatheque {
     }
 
     private int nouveauCode() {
-        return saisie.lire("Code: ", v -> {
-            int code = Validation.positif(Integer.parseInt(v), "Code");
-            if (mediatheque.documentExiste(code)) {
-                throw new IllegalArgumentException("This code is already used.");
+        while (true) {
+            int code = saisie.entierPositif("Code: ", "Code");
+            if (!mediatheque.documentExiste(code)) {
+                return code;
             }
-            return code;
-        });
+            System.out.println("  ! This code is already used.");
+        }
     }
 
     private void ajouterLivre() {
         int code = nouveauCode();
         String titre = saisie.texte("Title: ", "Title");
         int annee = saisie.annee("Publication year: ");
-        String auteur = saisie.lire("Author: ", v -> Validation.nom(v, "Author"));
+        String auteur = saisie.nom("Author: ", "Author");
         int pages = saisie.entierPositif("Number of pages: ", "Number of pages");
         mediatheque.ajouterDocument(new Livre(code, titre, annee, auteur, pages));
         System.out.println("Book added.");
@@ -156,29 +165,29 @@ public class ApplicationMediatheque {
     }
 
     private int nouvelId() {
-        return saisie.lire("Member ID: ", v -> {
-            int id = Validation.positif(Integer.parseInt(v), "ID");
-            if (mediatheque.rechercherAdherent(id) != null) {
-                throw new IllegalArgumentException("This ID is already used.");
+        while (true) {
+            int id = saisie.entierPositif("Member ID: ", "ID");
+            if (mediatheque.rechercherAdherent(id) == null) {
+                return id;
             }
-            return id;
-        });
+            System.out.println("  ! This ID is already used.");
+        }
     }
 
     private String nouvelEmail() {
-        return saisie.lire("Email: ", v -> {
-            String email = Validation.email(v);
-            if (mediatheque.emailUtilise(email)) {
-                throw new IllegalArgumentException("This email is already used.");
+        while (true) {
+            String email = saisie.email("Email: ");
+            if (!mediatheque.emailUtilise(email)) {
+                return email;
             }
-            return email;
-        });
+            System.out.println("  ! This email is already used.");
+        }
     }
 
     private void ajouterEtudiant() {
         int id = nouvelId();
-        String nom = saisie.lire("Last name: ", v -> Validation.nom(v, "Last name"));
-        String prenom = saisie.lire("First name: ", v -> Validation.nom(v, "First name"));
+        String nom = saisie.nom("Last name: ", "Last name");
+        String prenom = saisie.nom("First name: ", "First name");
         String email = nouvelEmail();
         String filiere = saisie.texte("Field of study: ", "Field of study");
         mediatheque.ajouterAdherent(new Etudiant(id, nom, prenom, email, filiere));
@@ -187,8 +196,8 @@ public class ApplicationMediatheque {
 
     private void ajouterEnseignant() {
         int id = nouvelId();
-        String nom = saisie.lire("Last name: ", v -> Validation.nom(v, "Last name"));
-        String prenom = saisie.lire("First name: ", v -> Validation.nom(v, "First name"));
+        String nom = saisie.nom("Last name: ", "Last name");
+        String prenom = saisie.nom("First name: ", "First name");
         String email = nouvelEmail();
         String departement = saisie.texte("Department: ", "Department");
         mediatheque.ajouterAdherent(new Enseignant(id, nom, prenom, email, departement));
@@ -213,15 +222,14 @@ public class ApplicationMediatheque {
 
     private void rechercher() {
         System.out.println("  1. By code   2. By title   3. By title and year");
-        String mode = saisie.lire("Search mode: ", v -> {
-            if (!v.matches("[123]")) {
-                throw new IllegalArgumentException("Enter 1, 2 or 3.");
-            }
-            return v;
-        });
-        if (mode.equals("1")) {
+        int mode = saisie.entierPositif("Search mode: ", "Search mode");
+        while (mode > 3) {
+            System.out.println("  ! Enter 1, 2 or 3.");
+            mode = saisie.entierPositif("Search mode: ", "Search mode");
+        }
+        if (mode == 1) {
             afficherResultat(mediatheque.rechercherDocument(saisie.entierPositif("Code: ", "Code")));
-        } else if (mode.equals("2")) {
+        } else if (mode == 2) {
             afficherResultats(mediatheque.rechercherParMotCle(saisie.texte("Title or word: ", "Title")));
         } else {
             String titre = saisie.texte("Exact title: ", "Title");
@@ -261,7 +269,7 @@ public class ApplicationMediatheque {
         ResultatEmprunt resultat = mediatheque.emprunterDocument(code, id);
         System.out.println(resultat.getMessage());
         if (resultat == ResultatEmprunt.OK) {
-            System.out.println("Return it before " + mediatheque.getEmprunt(code).getDateRetourPrevue() + ".");
+            System.out.println("Due date: " + mediatheque.getEmprunt(code).getDateRetourPrevue() + ".");
         }
     }
 
@@ -272,7 +280,7 @@ public class ApplicationMediatheque {
 
     private void afficherStatistiques() {
         System.out.println("Statistics of " + Mediatheque.getNomMediatheque());
-        new Mediatheque.Statistiques().afficherTout();
+        mediatheque.statistiques().afficherTout();
         Document.afficherNombreDocuments();
     }
 

@@ -9,18 +9,19 @@ import java.util.List;
 import mediatheque.util.Validation;
 
 /*
- * Q (Part VII) Instantiating Document directly, e.g. new Document(1, "A", 2020):
- * compile error "Document is abstract; cannot be instantiated".
- * An abstract class is an incomplete concept; only Livre and Revue can be created.
- *
- * Q (Part VI) toString() and equals() from Object:
- * By default toString() returns ClassName@hash and equals() compares references.
- * They are overridden to give a readable description and to compare documents by code.
+ * Part VII - Abstract class, questions 4 and 5
+ * Document d = new Document(1, "A", 2020);
+ * javac rejects this expression because Document is abstract. Its constructors
+ * initialize the common state, but afficherDetails() has no implementation here.
+ * A concrete subclass such as Livre supplies that method and can be instantiated.
  */
 public abstract class Document implements Empruntable {
 
+    // Part II: this shared counter includes temporary objects. Removing a document
+    // changes the catalogue size but does not undo its construction.
     private static int nbDocuments = 0;
 
+    // The constructor assigns this identifier once. A later assignment is illegal.
     private final int code;
     private String titre;
     private int anneePublication;
@@ -28,6 +29,9 @@ public abstract class Document implements Empruntable {
     private Emprunt emprunt;
     private final List<String> operations = new ArrayList<>();
 
+    // Part III - All three constructors delegate to the same initialization path.
+    // Subclasses can call these protected constructors with super(...). Private
+    // fields remain accessible through the public methods that enforce validation.
     protected Document(int code) {
         this(code, "Untitled");
     }
@@ -56,11 +60,7 @@ public abstract class Document implements Empruntable {
         return code;
     }
 
-    /*
-     * Q (Part II) Overriding a final method, e.g. declaring getIdentification() in Livre:
-     * compile error "getIdentification() in Livre cannot override
-     * getIdentification() in Document; overridden method is final".
-     */
+    // Part II - final keeps the document identifier format identical in every subclass.
     public final String getIdentification() {
         return "DOC-" + code;
     }
@@ -108,9 +108,10 @@ public abstract class Document implements Empruntable {
     }
 
     public boolean emprunterPar(Adherent adherent, LocalDate dateRetourPrevue) {
-        if (adherent == null || !emprunter()) {
+        if (adherent == null || dateRetourPrevue == null || !disponible) {
             return false;
         }
+        disponible = false;
         emprunt = new Emprunt(adherent, dateRetourPrevue);
         noter("Lent to member " + adherent.getId() + ", due " + dateRetourPrevue);
         return true;
@@ -134,12 +135,19 @@ public abstract class Document implements Empruntable {
         System.out.println("  Status      : " + (disponible ? "available" : "borrowed"));
     }
 
+    // Part VI - Object.toString() normally prints the class name, @ and the
+    // hexadecimal hash code. Our version describes the common document fields.
+    // Livre and Revue reuse it with super.toString() and add their own details.
     @Override
     public String toString() {
         return "code=" + code + ", title=" + titre + ", year=" + anneePublication
                 + ", " + (disponible ? "available" : "borrowed");
     }
 
+    // Part VI - Object.equals() tests reference identity by default. In this
+    // model, separate instances of the same concrete type with the same code
+    // compare equal. Using the immutable code for hashCode() ensures that equal
+    // objects have the same hash even when their titles or loan status change.
     @Override
     public boolean equals(Object autre) {
         if (this == autre) {
