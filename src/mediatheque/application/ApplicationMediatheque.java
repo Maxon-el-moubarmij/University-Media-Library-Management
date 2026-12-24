@@ -62,8 +62,7 @@ public class ApplicationMediatheque {
         System.out.println("Goodbye.");
     }
 
-    // Part V - Options 1 to 10 follow the assignment order. The remaining
-    // options expose member details, histories, removal, examples and help.
+    // Part V - The 10 menu options follow the assignment order.
     private boolean traiter(String choix) {
         System.out.println();
         switch (choix) {
@@ -77,13 +76,7 @@ public class ApplicationMediatheque {
             case "8": retourner(); break;
             case "9": afficherStatistiques(); break;
             case "10": return false;
-            case "11": mediatheque.afficherAdherents(); break;
-            case "12": afficherHistoriqueGeneral(); break;
-            case "13": afficherHistoriqueDocument(); break;
-            case "14": supprimer(); break;
-            case "15": new DemonstrationPOO().executer(mediatheque.statistiques()); break;
-            case "16": afficherAide(); break;
-            default: System.out.println("Unknown choice. Enter a number from 1 to 16.");
+            default: System.out.println("Unknown choice. Enter a number from 1 to 10.");
         }
         return true;
     }
@@ -96,22 +89,24 @@ public class ApplicationMediatheque {
         System.out.println("  - register books, journals, students and teachers");
         System.out.println("  - display and search documents");
         System.out.println("  - lend and take back documents");
-        System.out.println("  - show statistics and operation history");
-        System.out.println("Type 16 for help. Type * inside a form to cancel it.");
+        System.out.println("  - show statistics");
+        System.out.println("Type * inside a form to cancel it");
     }
 
     private void afficherMenu() {
-        System.out.println("\n------------------------- MENU -----------------------------");
-        System.out.println("  1. Add a book               9. Display statistics");
-        System.out.println("  2. Add a journal           10. Exit");
-        System.out.println("  3. Add a student           11. Display members");
-        System.out.println("  4. Add a teacher           12. Operation history");
-        System.out.println("  5. Display all documents   13. History of a document");
-        System.out.println("  6. Search for a document   14. Remove a document");
-        System.out.println("  7. Borrow a document       15. OOP demonstration");
-        System.out.println("  8. Return a document       16. Help");
-        System.out.println("------------------------------------------------------------");
-    }
+    System.out.println("\n------------------------- MENU -----------------------------");
+    System.out.println("  1. Add a book");
+    System.out.println("  2. Add a journal");
+    System.out.println("  3. Add a student");
+    System.out.println("  4. Add a teacher");
+    System.out.println("  5. Display all documents");
+    System.out.println("  6. Search for a document");
+    System.out.println("  7. Borrow a document");
+    System.out.println("  8. Return a document");
+    System.out.println("  9. Display statistics");
+    System.out.println(" 10. Exit");
+    System.out.println("------------------------------------------------------------");
+}
 
     private void afficherAide() {
         System.out.println("HELP");
@@ -130,9 +125,7 @@ public class ApplicationMediatheque {
         System.out.println("  - maximum loans per member: " + RegleEmprunt.NB_MAX_EMPRUNTS);
         System.out.println("  - a borrowed document cannot be removed");
         System.out.println();
-        System.out.println("6  searches by code, by title word, or by title and year.");
-        System.out.println("15 shows static members, polymorphism, equals(), inner");
-        System.out.println("   classes and the Garbage Collector on temporary objects.");
+        System.out.println("6 searches for documents by code, title, or title and year.");
     }
 
     private int nouveauCode() {
@@ -310,54 +303,62 @@ public class ApplicationMediatheque {
         mediatheque.afficherTousLesDocuments();
     }
 
-    private void rechercher() {
-        System.out.println("  1. By code   2. By title   3. By title and year");
-        int mode = saisie.entierPositif("Search mode: ", "Search mode");
-        while (mode != Saisie.CODE_ANNULE && mode > 3) {
-            System.out.println("  ! Enter 1, 2 or 3.");
-            mode = saisie.entierPositif("Search mode: ", "Search mode");
-        }
-        if (mode == Saisie.CODE_ANNULE) {
+    
+private void rechercher() {
+    System.out.println("  1. By code   2. By title   3. By title and year");
+
+    int mode = saisie.entierPositif("Search mode: ", "Search mode");
+
+    while (mode != Saisie.CODE_ANNULE && mode > 3) {
+        System.out.println("  ! Enter 1, 2 or 3.");
+        mode = saisie.entierPositif("Search mode: ", "Search mode");
+    }
+
+    if (mode == Saisie.CODE_ANNULE) {
+        System.out.println("Operation cancelled.");
+        return;
+    }
+
+    if (mode == 1) {
+        int code = saisie.entierPositif("Code: ", "Code");
+
+        if (code == Saisie.CODE_ANNULE) {
             System.out.println("Operation cancelled.");
             return;
         }
-        if (mode == 1) {
-            int code = saisie.entierPositif("Code: ", "Code");
-            if (code == Saisie.CODE_ANNULE) {
-                System.out.println("Operation cancelled.");
-                return;
-            }
-            afficherResultat(mediatheque.rechercherDocument(code));
-        } else if (mode == 2) {
-            String mot = saisie.texte("Title or word: ", "Title");
-            if (mot == null) {
-                System.out.println("Operation cancelled.");
-                return;
-            }
-            afficherResultats(mediatheque.rechercherParMotCle(mot));
-        } else {
-            String titre = saisie.texte("Exact title: ", "Title");
-            if (titre == null) {
-                System.out.println("Operation cancelled.");
-                return;
-            }
-            int annee = saisie.annee("Publication year: ");
-            if (annee == Saisie.CODE_ANNULE) {
-                System.out.println("Operation cancelled.");
-                return;
-            }
-            afficherResultats(mediatheque.rechercherTous(titre, annee));
-        }
-    }
 
-    private void afficherResultats(ArrayList<Document> resultats) {
-        if (resultats.isEmpty()) {
-            System.out.println("No document found.");
+        afficherResultat(mediatheque.rechercherDocument(code));
+
+    } else if (mode == 2) {
+        String titre = saisie.texte("Exact title: ", "Title");
+
+        if (titre == null) {
+            System.out.println("Operation cancelled.");
+            return;
         }
-        for (int i = 0; i < resultats.size(); i++) {
-            resultats.get(i).afficherDetails();
+
+        afficherResultat(mediatheque.rechercherDocument(titre));
+
+    } else {
+        String titre = saisie.texte("Exact title: ", "Title");
+
+        if (titre == null) {
+            System.out.println("Operation cancelled.");
+            return;
         }
+
+        int annee = saisie.annee("Publication year: ");
+
+        if (annee == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
+
+        afficherResultat(mediatheque.rechercherDocument(titre, annee));
     }
+}
+
+
 
     private void afficherResultat(Document document) {
         if (document == null) {

@@ -43,8 +43,7 @@ public class Mediatheque {
     }
 
     public boolean ajouterAdherent(Adherent adherent) {
-        if (adherent == null || rechercherAdherent(adherent.getId()) != null
-                || emailUtilise(adherent.getEmail())) {
+        if (adherent == null || !Validation.estPositif(adherent.getId()) || rechercherAdherent(adherent.getId()) != null || emailUtilise(adherent.getEmail())) {
             return false;
         }
         adherents.add(adherent);
@@ -53,13 +52,17 @@ public class Mediatheque {
     }
 
     public boolean emailUtilise(String email) {
-        for (int i = 0; i < adherents.size(); i++) {
-            if (adherents.get(i).getEmail().equalsIgnoreCase(email)) {
-                return true;
-            }
-        }
+    if (email == null) {
         return false;
     }
+
+    for (int i = 0; i < adherents.size(); i++) {
+        if (adherents.get(i).getEmail().equalsIgnoreCase(email)) {
+            return true;
+        }
+    }
+    return false;
+}
 
     public Adherent rechercherAdherent(int id) {
         for (int i = 0; i < adherents.size(); i++) {
@@ -94,7 +97,7 @@ public class Mediatheque {
     }
 
     public Document rechercherDocument(String titre) {
-        if (titre == null) {
+        if (!Validation.estTexteValide(titre)) {
             return null;
         }
         String cherche = Validation.normaliser(titre);
@@ -117,7 +120,7 @@ public class Mediatheque {
 
     public ArrayList<Document> rechercherTous(String titre, int annee) {
         ArrayList<Document> resultats = new ArrayList<Document>();
-        if (titre == null) {
+        if (!Validation.estTexteValide(titre)) {
             return resultats;
         }
         String cherche = Validation.normaliser(titre);
@@ -173,8 +176,9 @@ public class Mediatheque {
         Adherent adherent = rechercherAdherent(idAdherent);
         ResultatEmprunt resultat = RegleEmprunt.verifier(document, adherent, nombreEmprunts(idAdherent));
         if (resultat == ResultatEmprunt.OK) {
-            document.emprunterPar(adherent, RegleEmprunt.DUREE_MAX_EMPRUNT);
-            noter("Member " + idAdherent + " borrowed " + document.getIdentification());
+            if (document.emprunterPar(adherent, RegleEmprunt.DUREE_MAX_EMPRUNT)) {
+                noter("Member " + idAdherent + " borrowed " + document.getIdentification());
+            }
         }
         return resultat;
     }
@@ -259,7 +263,7 @@ public class Mediatheque {
     }
 
     public ArrayList<String> getHistorique() {
-        return historique;
+        return new ArrayList<String>(historique);
     }
 
     private void noter(String operation) {

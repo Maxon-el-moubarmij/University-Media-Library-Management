@@ -4,13 +4,17 @@ import mediatheque.util.Validation;
 
 public class Adherent {
 
-    private final int id;
+    private  int id;
     private String nom;
     private String prenom;
     private String email;
 
     public Adherent(int id, String nom, String prenom, String email) {
-        this.id = Validation.estPositif(id) ? id : 1;
+        if(Validation.estPositif(id)) {
+            this.id = id;
+        } else {
+            System.out.println("Invalid ID.");
+        }
         this.nom = "Unknown";
         this.prenom = "Unknown";
         this.email = "unknown@usthb.dz";
