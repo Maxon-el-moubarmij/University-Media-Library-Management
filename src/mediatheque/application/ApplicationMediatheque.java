@@ -1,10 +1,8 @@
 package mediatheque.application;
 
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
-import mediatheque.model.Adherent;
 import mediatheque.model.Document;
 import mediatheque.model.Enseignant;
 import mediatheque.model.Etudiant;
@@ -14,7 +12,6 @@ import mediatheque.service.Mediatheque;
 import mediatheque.service.RegleEmprunt;
 import mediatheque.service.ResultatEmprunt;
 import mediatheque.util.ActionDocument;
-import mediatheque.util.AnnulationException;
 import mediatheque.util.Saisie;
 import mediatheque.util.Validation;
 
@@ -40,22 +37,26 @@ public class ApplicationMediatheque {
         // Part VIII - This static nested class can be used before the application
         // constructs the Mediatheque held in its instance field.
         new Mediatheque.Statistiques().afficherTout();
-        try (Scanner scanner = new Scanner(System.in)) {
-            new ApplicationMediatheque(new Saisie(scanner)).demarrer();
-        }
+        Scanner scanner = new Scanner(System.in);
+        ApplicationMediatheque app = new ApplicationMediatheque(new Saisie(scanner));
+        app.demarrer();
+        scanner.close();
     }
 
     public void demarrer() {
         boolean continuer = true;
         while (continuer) {
             afficherMenu();
-            try {
-                continuer = traiter(saisie.ligne("Your choice: "));
-            } catch (AnnulationException e) {
-                System.out.println("Operation cancelled.");
-            } catch (NoSuchElementException e) {
+            if (!saisie.aUneLigne()) {
                 System.out.println("\nInput closed.");
                 continuer = false;
+            } else {
+                String choix = saisie.ligne("Your choice: ");
+                if (choix == null) {
+                    System.out.println("Operation cancelled.");
+                } else {
+                    continuer = traiter(choix);
+                }
             }
         }
         System.out.println("Goodbye.");
@@ -124,7 +125,7 @@ public class ApplicationMediatheque {
         System.out.println("Rules:");
         System.out.println("  - document codes and member IDs are unique positive numbers");
         System.out.println("  - one email address per member");
-        System.out.println("  - publication year from " + Validation.ANNEE_MIN + " to the current year");
+        System.out.println("  - publication year from " + Validation.ANNEE_MIN + " to " + Validation.ANNEE_MAX);
         System.out.println("  - loan period: " + RegleEmprunt.DUREE_MAX_EMPRUNT + " days");
         System.out.println("  - maximum loans per member: " + RegleEmprunt.NB_MAX_EMPRUNTS);
         System.out.println("  - a borrowed document cannot be removed");
@@ -137,6 +138,9 @@ public class ApplicationMediatheque {
     private int nouveauCode() {
         while (true) {
             int code = saisie.entierPositif("Code: ", "Code");
+            if (code == Saisie.CODE_ANNULE) {
+                return Saisie.CODE_ANNULE;
+            }
             if (!mediatheque.documentExiste(code)) {
                 return code;
             }
@@ -146,20 +150,60 @@ public class ApplicationMediatheque {
 
     private void ajouterLivre() {
         int code = nouveauCode();
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String titre = saisie.texte("Title: ", "Title");
+        if (titre == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         int annee = saisie.annee("Publication year: ");
+        if (annee == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String auteur = saisie.nom("Author: ", "Author");
+        if (auteur == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         int pages = saisie.entierPositif("Number of pages: ", "Number of pages");
+        if (pages == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         mediatheque.ajouterDocument(new Livre(code, titre, annee, auteur, pages));
         System.out.println("Book added.");
     }
 
     private void ajouterRevue() {
         int code = nouveauCode();
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String titre = saisie.texte("Title: ", "Title");
+        if (titre == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         int annee = saisie.annee("Publication year: ");
+        if (annee == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         int numero = saisie.entierPositif("Issue number: ", "Issue number");
+        if (numero == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String periodicite = saisie.texte("Frequency (weekly, monthly...): ", "Frequency");
+        if (periodicite == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         mediatheque.ajouterDocument(new Revue(code, titre, annee, numero, periodicite));
         System.out.println("Journal added.");
     }
@@ -167,6 +211,9 @@ public class ApplicationMediatheque {
     private int nouvelId() {
         while (true) {
             int id = saisie.entierPositif("Member ID: ", "ID");
+            if (id == Saisie.CODE_ANNULE) {
+                return Saisie.CODE_ANNULE;
+            }
             if (mediatheque.rechercherAdherent(id) == null) {
                 return id;
             }
@@ -177,6 +224,9 @@ public class ApplicationMediatheque {
     private String nouvelEmail() {
         while (true) {
             String email = saisie.email("Email: ");
+            if (email == null) {
+                return null;
+            }
             if (!mediatheque.emailUtilise(email)) {
                 return email;
             }
@@ -186,20 +236,60 @@ public class ApplicationMediatheque {
 
     private void ajouterEtudiant() {
         int id = nouvelId();
+        if (id == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String nom = saisie.nom("Last name: ", "Last name");
+        if (nom == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String prenom = saisie.nom("First name: ", "First name");
+        if (prenom == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String email = nouvelEmail();
+        if (email == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String filiere = saisie.texte("Field of study: ", "Field of study");
+        if (filiere == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         mediatheque.ajouterAdherent(new Etudiant(id, nom, prenom, email, filiere));
         System.out.println("Student registered.");
     }
 
     private void ajouterEnseignant() {
         int id = nouvelId();
+        if (id == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String nom = saisie.nom("Last name: ", "Last name");
+        if (nom == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String prenom = saisie.nom("First name: ", "First name");
+        if (prenom == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String email = nouvelEmail();
+        if (email == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         String departement = saisie.texte("Department: ", "Department");
+        if (departement == null) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         mediatheque.ajouterAdherent(new Enseignant(id, nom, prenom, email, departement));
         System.out.println("Teacher registered.");
     }
@@ -223,27 +313,49 @@ public class ApplicationMediatheque {
     private void rechercher() {
         System.out.println("  1. By code   2. By title   3. By title and year");
         int mode = saisie.entierPositif("Search mode: ", "Search mode");
-        while (mode > 3) {
+        while (mode != Saisie.CODE_ANNULE && mode > 3) {
             System.out.println("  ! Enter 1, 2 or 3.");
             mode = saisie.entierPositif("Search mode: ", "Search mode");
         }
+        if (mode == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         if (mode == 1) {
-            afficherResultat(mediatheque.rechercherDocument(saisie.entierPositif("Code: ", "Code")));
+            int code = saisie.entierPositif("Code: ", "Code");
+            if (code == Saisie.CODE_ANNULE) {
+                System.out.println("Operation cancelled.");
+                return;
+            }
+            afficherResultat(mediatheque.rechercherDocument(code));
         } else if (mode == 2) {
-            afficherResultats(mediatheque.rechercherParMotCle(saisie.texte("Title or word: ", "Title")));
+            String mot = saisie.texte("Title or word: ", "Title");
+            if (mot == null) {
+                System.out.println("Operation cancelled.");
+                return;
+            }
+            afficherResultats(mediatheque.rechercherParMotCle(mot));
         } else {
             String titre = saisie.texte("Exact title: ", "Title");
+            if (titre == null) {
+                System.out.println("Operation cancelled.");
+                return;
+            }
             int annee = saisie.annee("Publication year: ");
+            if (annee == Saisie.CODE_ANNULE) {
+                System.out.println("Operation cancelled.");
+                return;
+            }
             afficherResultats(mediatheque.rechercherTous(titre, annee));
         }
     }
 
-    private void afficherResultats(List<Document> resultats) {
+    private void afficherResultats(ArrayList<Document> resultats) {
         if (resultats.isEmpty()) {
             System.out.println("No document found.");
         }
-        for (Document document : resultats) {
-            document.afficherDetails();
+        for (int i = 0; i < resultats.size(); i++) {
+            resultats.get(i).afficherDetails();
         }
     }
 
@@ -257,6 +369,10 @@ public class ApplicationMediatheque {
 
     private void emprunter() {
         int code = saisie.entierPositif("Document code: ", "Code");
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         if (!mediatheque.documentExiste(code)) {
             System.out.println(ResultatEmprunt.DOCUMENT_INTROUVABLE.getMessage());
             return;
@@ -266,15 +382,23 @@ public class ApplicationMediatheque {
             return;
         }
         int id = saisie.entierPositif("Member ID: ", "ID");
+        if (id == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         ResultatEmprunt resultat = mediatheque.emprunterDocument(code, id);
         System.out.println(resultat.getMessage());
         if (resultat == ResultatEmprunt.OK) {
-            System.out.println("Due date: " + mediatheque.getEmprunt(code).getDateRetourPrevue() + ".");
+            System.out.println("Maximum loan duration: " + RegleEmprunt.DUREE_MAX_EMPRUNT + " days.");
         }
     }
 
     private void retourner() {
         int code = saisie.entierPositif("Document code: ", "Code");
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         System.out.println(mediatheque.retournerDocument(code).getMessage());
     }
 
@@ -285,16 +409,22 @@ public class ApplicationMediatheque {
     }
 
     private void afficherHistoriqueGeneral() {
-        if (mediatheque.getHistorique().isEmpty()) {
+        ArrayList<String> hist = mediatheque.getHistorique();
+        if (hist.isEmpty()) {
             System.out.println("No operations yet.");
         }
-        for (String operation : mediatheque.getHistorique()) {
-            System.out.println("  " + operation);
+        for (int i = 0; i < hist.size(); i++) {
+            System.out.println("  " + hist.get(i));
         }
     }
 
     private void afficherHistoriqueDocument() {
-        Document document = mediatheque.rechercherDocument(saisie.entierPositif("Document code: ", "Code"));
+        int code = saisie.entierPositif("Document code: ", "Code");
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
+        Document document = mediatheque.rechercherDocument(code);
         if (document == null) {
             System.out.println("No document found.");
             return;
@@ -305,6 +435,10 @@ public class ApplicationMediatheque {
 
     private void supprimer() {
         int code = saisie.entierPositif("Document code: ", "Code");
+        if (code == Saisie.CODE_ANNULE) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
         if (!mediatheque.documentExiste(code)) {
             System.out.println("No document found.");
         } else if (mediatheque.supprimerDocument(code)) {

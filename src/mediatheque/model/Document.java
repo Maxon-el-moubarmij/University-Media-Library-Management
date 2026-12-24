@@ -1,10 +1,6 @@
 package mediatheque.model;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.List;
 
 import mediatheque.util.Validation;
 
@@ -27,7 +23,7 @@ public abstract class Document implements Empruntable {
     private int anneePublication;
     private boolean disponible = true;
     private Emprunt emprunt;
-    private final List<String> operations = new ArrayList<>();
+    private final ArrayList<String> operations = new ArrayList<String>();
 
     // Part III - All three constructors delegate to the same initialization path.
     // Subclasses can call these protected constructors with super(...). Private
@@ -37,13 +33,13 @@ public abstract class Document implements Empruntable {
     }
 
     protected Document(int code, String titre) {
-        this(code, titre, LocalDate.now().getYear());
+        this(code, titre, Validation.ANNEE_MAX);
     }
 
     protected Document(int code, String titre, int anneePublication) {
-        this.code = Validation.positif(code, "Code");
-        this.titre = Validation.texte(titre, "Title");
-        this.anneePublication = Validation.annee(anneePublication);
+        this.code = Validation.estPositif(code) ? code : 1;
+        this.titre = Validation.estTexteValide(titre) ? Validation.normaliser(titre) : "Untitled";
+        this.anneePublication = Validation.estAnneeValide(anneePublication) ? anneePublication : Validation.ANNEE_MAX;
         nbDocuments++;
         noter("Created");
     }
@@ -70,7 +66,11 @@ public abstract class Document implements Empruntable {
     }
 
     public void setTitre(String titre) {
-        this.titre = Validation.texte(titre, "Title");
+        if (Validation.estTexteValide(titre)) {
+            this.titre = Validation.normaliser(titre);
+        } else {
+            System.out.println("Invalid title: cannot be empty.");
+        }
     }
 
     public int getAnneePublication() {
@@ -78,7 +78,11 @@ public abstract class Document implements Empruntable {
     }
 
     public void setAnneePublication(int anneePublication) {
-        this.anneePublication = Validation.annee(anneePublication);
+        if (Validation.estAnneeValide(anneePublication)) {
+            this.anneePublication = anneePublication;
+        } else {
+            System.out.println("Invalid publication year.");
+        }
     }
 
     @Override
@@ -107,13 +111,13 @@ public abstract class Document implements Empruntable {
         return true;
     }
 
-    public boolean emprunterPar(Adherent adherent, LocalDate dateRetourPrevue) {
-        if (adherent == null || dateRetourPrevue == null || !disponible) {
+    public boolean emprunterPar(Adherent adherent, int dureeJours) {
+        if (adherent == null || dureeJours <= 0 || !disponible) {
             return false;
         }
         disponible = false;
-        emprunt = new Emprunt(adherent, dateRetourPrevue);
-        noter("Lent to member " + adherent.getId() + ", due " + dateRetourPrevue);
+        emprunt = new Emprunt(adherent, dureeJours);
+        noter("Lent to member " + adherent.getId() + " (" + dureeJours + " days)");
         return true;
     }
 
@@ -122,8 +126,7 @@ public abstract class Document implements Empruntable {
     }
 
     private void noter(String operation) {
-        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        operations.add(date + "  " + operation);
+        operations.add("#" + (operations.size() + 1) + " - " + operation);
     }
 
     public abstract void afficherDetails();
@@ -145,23 +148,24 @@ public abstract class Document implements Empruntable {
     }
 
     // Part VI - Object.equals() tests reference identity by default. In this
-    // model, separate instances of the same concrete type with the same code
-    // compare equal. Using the immutable code for hashCode() ensures that equal
-    // objects have the same hash even when their titles or loan status change.
+    // model, two Document instances with the same code compare equal.
+    // Using the immutable code for hashCode() ensures that equal objects
+    // have the same hash even when their titles or loan status change.
     @Override
     public boolean equals(Object autre) {
         if (this == autre) {
             return true;
         }
-        if (autre == null || getClass() != autre.getClass()) {
+        if (autre == null || !(autre instanceof Document)) {
             return false;
         }
-        return code == ((Document) autre).code;
+        Document autreDoc = (Document) autre;
+        return this.code == autreDoc.code;
     }
 
     @Override
     public int hashCode() {
-        return Integer.hashCode(code);
+        return code;
     }
 
     /*
@@ -173,8 +177,8 @@ public abstract class Document implements Empruntable {
 
         public void afficherHistorique() {
             System.out.println("History of \"" + titre + "\" (code " + code + "):");
-            for (String operation : operations) {
-                System.out.println("  - " + operation);
+            for (int i = 0; i < operations.size(); i++) {
+                System.out.println("  " + operations.get(i));
             }
         }
     }

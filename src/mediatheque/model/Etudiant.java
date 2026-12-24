@@ -8,6 +8,7 @@ public class Etudiant extends Adherent {
 
     public Etudiant(int id, String nom, String prenom, String email, String filiere) {
         super(id, nom, prenom, email);
+        this.filiere = "Unknown";
         setFiliere(filiere);
     }
 
@@ -15,8 +16,12 @@ public class Etudiant extends Adherent {
         return filiere;
     }
 
-    public final void setFiliere(String filiere) {
-        this.filiere = Validation.texte(filiere, "Field of study");
+    public void setFiliere(String filiere) {
+        if (Validation.estTexteValide(filiere)) {
+            this.filiere = Validation.normaliser(filiere);
+        } else {
+            System.out.println("Invalid field of study.");
+        }
     }
 
     @Override

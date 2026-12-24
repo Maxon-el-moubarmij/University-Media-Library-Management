@@ -10,7 +10,10 @@ public class Adherent {
     private String email;
 
     public Adherent(int id, String nom, String prenom, String email) {
-        this.id = Validation.positif(id, "ID");
+        this.id = Validation.estPositif(id) ? id : 1;
+        this.nom = "Unknown";
+        this.prenom = "Unknown";
+        this.email = "unknown@usthb.dz";
         setNom(nom);
         setPrenom(prenom);
         setEmail(email);
@@ -24,24 +27,36 @@ public class Adherent {
         return nom;
     }
 
-    public final void setNom(String nom) {
-        this.nom = Validation.nom(nom, "Last name");
+    public void setNom(String nom) {
+        if (Validation.estNomValide(nom)) {
+            this.nom = Validation.normaliser(nom);
+        } else {
+            System.out.println("Invalid last name.");
+        }
     }
 
     public String getPrenom() {
         return prenom;
     }
 
-    public final void setPrenom(String prenom) {
-        this.prenom = Validation.nom(prenom, "First name");
+    public void setPrenom(String prenom) {
+        if (Validation.estNomValide(prenom)) {
+            this.prenom = Validation.normaliser(prenom);
+        } else {
+            System.out.println("Invalid first name.");
+        }
     }
 
     public String getEmail() {
         return email;
     }
 
-    public final void setEmail(String email) {
-        this.email = Validation.email(email);
+    public void setEmail(String email) {
+        if (Validation.estEmailValide(email)) {
+            this.email = email.trim();
+        } else {
+            System.out.println("Invalid email address.");
+        }
     }
 
     public String getNomComplet() {

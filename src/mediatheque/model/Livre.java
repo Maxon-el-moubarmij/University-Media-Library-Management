@@ -8,7 +8,9 @@ public class Livre extends Document {
     private int nombrePages;
 
     public Livre(int code, String titre, int anneePublication, String auteur, int nombrePages) {
-        super(verifier(code, auteur, nombrePages), titre, anneePublication);
+        super(code, titre, anneePublication);
+        this.auteur = "Unknown";
+        this.nombrePages = 0;
         setAuteur(auteur);
         setNombrePages(nombrePages);
     }
@@ -25,27 +27,28 @@ public class Livre extends Document {
         this.nombrePages = 0;
     }
 
-    // Check the book-specific values before super(...) increments nbDocuments.
-    private static int verifier(int code, String auteur, int nombrePages) {
-        Validation.nom(auteur, "Author");
-        Validation.positif(nombrePages, "Number of pages");
-        return code;
-    }
-
     public String getAuteur() {
         return auteur;
     }
 
-    public final void setAuteur(String auteur) {
-        this.auteur = Validation.nom(auteur, "Author");
+    public void setAuteur(String auteur) {
+        if (Validation.estNomValide(auteur)) {
+            this.auteur = Validation.normaliser(auteur);
+        } else {
+            System.out.println("Invalid author name.");
+        }
     }
 
     public int getNombrePages() {
         return nombrePages;
     }
 
-    public final void setNombrePages(int nombrePages) {
-        this.nombrePages = Validation.positif(nombrePages, "Number of pages");
+    public void setNombrePages(int nombrePages) {
+        if (Validation.estPositif(nombrePages)) {
+            this.nombrePages = nombrePages;
+        } else {
+            System.out.println("Invalid number of pages: must be positive.");
+        }
     }
 
     /*

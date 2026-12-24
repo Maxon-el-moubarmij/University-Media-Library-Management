@@ -1,12 +1,6 @@
 package mediatheque.service;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
 import mediatheque.model.Adherent;
 import mediatheque.model.Document;
@@ -21,9 +15,9 @@ public class Mediatheque {
     // the application has constructed its first library.
     private static final String nomMediatheque = "USTHB University Media Library";
 
-    private final List<Document> documents = new ArrayList<>();
-    private final List<Adherent> adherents = new ArrayList<>();
-    private final List<String> historique = new ArrayList<>();
+    private final ArrayList<Document> documents = new ArrayList<Document>();
+    private final ArrayList<Adherent> adherents = new ArrayList<Adherent>();
+    private final ArrayList<String> historique = new ArrayList<String>();
 
     public static String getNomMediatheque() {
         return nomMediatheque;
@@ -59,8 +53,8 @@ public class Mediatheque {
     }
 
     public boolean emailUtilise(String email) {
-        for (Adherent adherent : adherents) {
-            if (adherent.getEmail().equalsIgnoreCase(email)) {
+        for (int i = 0; i < adherents.size(); i++) {
+            if (adherents.get(i).getEmail().equalsIgnoreCase(email)) {
                 return true;
             }
         }
@@ -68,7 +62,8 @@ public class Mediatheque {
     }
 
     public Adherent rechercherAdherent(int id) {
-        for (Adherent adherent : adherents) {
+        for (int i = 0; i < adherents.size(); i++) {
+            Adherent adherent = adherents.get(i);
             if (adherent.getId() == id) {
                 return adherent;
             }
@@ -89,7 +84,8 @@ public class Mediatheque {
      * can be used. That is why every search result is tested before use.
      */
     public Document rechercherDocument(int code) {
-        for (Document document : documents) {
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
             if (document.getCode() == code) {
                 return document;
             }
@@ -102,7 +98,8 @@ public class Mediatheque {
             return null;
         }
         String cherche = Validation.normaliser(titre);
-        for (Document document : documents) {
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
             if (document.getTitre().equalsIgnoreCase(cherche)) {
                 return document;
             }
@@ -111,17 +108,21 @@ public class Mediatheque {
     }
 
     public Document rechercherDocument(String titre, int annee) {
-        List<Document> resultats = rechercherTous(titre, annee);
-        return resultats.isEmpty() ? null : resultats.get(0);
+        ArrayList<Document> resultats = rechercherTous(titre, annee);
+        if (resultats.isEmpty()) {
+            return null;
+        }
+        return resultats.get(0);
     }
 
-    public List<Document> rechercherTous(String titre, int annee) {
-        List<Document> resultats = new ArrayList<>();
+    public ArrayList<Document> rechercherTous(String titre, int annee) {
+        ArrayList<Document> resultats = new ArrayList<Document>();
         if (titre == null) {
             return resultats;
         }
         String cherche = Validation.normaliser(titre);
-        for (Document document : documents) {
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
             if (document.getTitre().equalsIgnoreCase(cherche) && document.getAnneePublication() == annee) {
                 resultats.add(document);
             }
@@ -129,14 +130,15 @@ public class Mediatheque {
         return resultats;
     }
 
-    public List<Document> rechercherParMotCle(String motCle) {
-        List<Document> resultats = new ArrayList<>();
-        if (motCle == null || motCle.trim().isEmpty()) {
+    public ArrayList<Document> rechercherParMotCle(String motCle) {
+        ArrayList<Document> resultats = new ArrayList<Document>();
+        if (!Validation.estTexteValide(motCle)) {
             return resultats;
         }
-        String cherche = Validation.normaliser(motCle).toLowerCase(Locale.ROOT);
-        for (Document document : documents) {
-            if (document.getTitre().toLowerCase(Locale.ROOT).contains(cherche)) {
+        String cherche = Validation.normaliser(motCle).toLowerCase();
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
+            if (document.getTitre().toLowerCase().contains(cherche)) {
                 resultats.add(document);
             }
         }
@@ -171,45 +173,52 @@ public class Mediatheque {
         Adherent adherent = rechercherAdherent(idAdherent);
         ResultatEmprunt resultat = RegleEmprunt.verifier(document, adherent, nombreEmprunts(idAdherent));
         if (resultat == ResultatEmprunt.OK) {
-            document.emprunterPar(adherent, RegleEmprunt.dateRetourPrevue(LocalDate.now()));
+            document.emprunterPar(adherent, RegleEmprunt.DUREE_MAX_EMPRUNT);
             noter("Member " + idAdherent + " borrowed " + document.getIdentification());
         }
         return resultat;
     }
 
     public ResultatRetour retournerDocument(int code) {
-        return retournerDocument(code, LocalDate.now());
+        return retournerDocument(code, 0);
     }
 
-    public ResultatRetour retournerDocument(int code, LocalDate dateRetour) {
+    public ResultatRetour retournerDocument(int code, int joursEmprunt) {
         Document document = rechercherDocument(code);
         if (document == null) {
             return new ResultatRetour(false, "No document has this code.");
-        }
-        if (dateRetour == null) {
-            return new ResultatRetour(false, "A return date is required.");
         }
         Emprunt emprunt = document.getEmprunt();
         if (!document.retourner()) {
             return new ResultatRetour(false, "This document is not borrowed.");
         }
-        long retard = emprunt == null ? 0
-                : RegleEmprunt.joursDeRetard(emprunt.getDateRetourPrevue(), dateRetour);
-        noter((emprunt == null ? "Returned " : "Member " + emprunt.getAdherent().getId() + " returned ")
-                + document.getIdentification());
-        String message = "Document returned" + (retard > 0 ? " LATE by " + retard + " day(s)." : " on time.");
+        int retard = RegleEmprunt.joursDeRetard(joursEmprunt);
+        if (emprunt == null) {
+            noter("Returned " + document.getIdentification());
+        } else {
+            noter("Member " + emprunt.getAdherent().getId() + " returned " + document.getIdentification());
+        }
+        String message;
+        if (retard > 0) {
+            message = "Document returned LATE by " + retard + " day(s).";
+        } else {
+            message = "Document returned on time.";
+        }
         return new ResultatRetour(true, message);
     }
 
     public Emprunt getEmprunt(int code) {
         Document document = rechercherDocument(code);
-        return document == null ? null : document.getEmprunt();
+        if (document == null) {
+            return null;
+        }
+        return document.getEmprunt();
     }
 
     public int nombreEmprunts(int idAdherent) {
         int total = 0;
-        for (Document document : documents) {
-            Emprunt emprunt = document.getEmprunt();
+        for (int i = 0; i < documents.size(); i++) {
+            Emprunt emprunt = documents.get(i).getEmprunt();
             if (emprunt != null && emprunt.getAdherent().getId() == idAdherent) {
                 total++;
             }
@@ -227,12 +236,13 @@ public class Mediatheque {
             System.out.println("The library has no documents yet.");
             return;
         }
-        for (Document document : documents) {
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
             document.afficherDetails();
             Emprunt emprunt = document.getEmprunt();
             if (emprunt != null) {
                 System.out.println("  Borrowed by : " + emprunt.getAdherent().getNomComplet()
-                        + " (due " + emprunt.getDateRetourPrevue() + ")");
+                        + " (max " + emprunt.getDureeJours() + " days)");
             }
         }
     }
@@ -242,25 +252,26 @@ public class Mediatheque {
             System.out.println("No members registered yet.");
             return;
         }
-        for (Adherent adherent : adherents) {
+        for (int i = 0; i < adherents.size(); i++) {
+            Adherent adherent = adherents.get(i);
             System.out.println("  " + adherent + " | loans: " + nombreEmprunts(adherent.getId()));
         }
     }
 
-    public List<String> getHistorique() {
-        return Collections.unmodifiableList(historique);
+    public ArrayList<String> getHistorique() {
+        return historique;
     }
 
     private void noter(String operation) {
-        String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        historique.add(date + "  " + operation);
+        historique.add("#" + (historique.size() + 1) + " - " + operation);
     }
 
     // Count the current catalogue, independently of other libraries and demo objects.
     public Statistiques statistiques() {
         int livres = 0;
         int revues = 0;
-        for (Document document : documents) {
+        for (int i = 0; i < documents.size(); i++) {
+            Document document = documents.get(i);
             if (document instanceof Livre) {
                 livres++;
             } else if (document instanceof Revue) {

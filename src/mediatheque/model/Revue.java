@@ -8,7 +8,9 @@ public class Revue extends Document {
     private String periodicite;
 
     public Revue(int code, String titre, int anneePublication, int numero, String periodicite) {
-        super(verifier(code, numero, periodicite), titre, anneePublication);
+        super(code, titre, anneePublication);
+        this.numero = 0;
+        this.periodicite = "Unknown";
         setNumero(numero);
         setPeriodicite(periodicite);
     }
@@ -25,26 +27,28 @@ public class Revue extends Document {
         this.periodicite = "Unknown";
     }
 
-    private static int verifier(int code, int numero, String periodicite) {
-        Validation.positif(numero, "Issue number");
-        Validation.texte(periodicite, "Frequency");
-        return code;
-    }
-
     public int getNumero() {
         return numero;
     }
 
-    public final void setNumero(int numero) {
-        this.numero = Validation.positif(numero, "Issue number");
+    public void setNumero(int numero) {
+        if (Validation.estPositif(numero)) {
+            this.numero = numero;
+        } else {
+            System.out.println("Invalid issue number: must be positive.");
+        }
     }
 
     public String getPeriodicite() {
         return periodicite;
     }
 
-    public final void setPeriodicite(String periodicite) {
-        this.periodicite = Validation.texte(periodicite, "Frequency");
+    public void setPeriodicite(String periodicite) {
+        if (Validation.estTexteValide(periodicite)) {
+            this.periodicite = Validation.normaliser(periodicite);
+        } else {
+            System.out.println("Invalid frequency: cannot be empty.");
+        }
     }
 
     @Override

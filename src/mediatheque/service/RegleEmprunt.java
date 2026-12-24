@@ -1,8 +1,5 @@
 package mediatheque.service;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-
 import mediatheque.model.Adherent;
 import mediatheque.model.Empruntable;
 
@@ -42,11 +39,10 @@ public final class RegleEmprunt {
         return ResultatEmprunt.OK;
     }
 
-    public static LocalDate dateRetourPrevue(LocalDate dateEmprunt) {
-        return dateEmprunt.plusDays(DUREE_MAX_EMPRUNT);
-    }
-
-    public static long joursDeRetard(LocalDate prevue, LocalDate retour) {
-        return Math.max(0, ChronoUnit.DAYS.between(prevue, retour));
+    public static int joursDeRetard(int joursEmprunt) {
+        if (joursEmprunt > DUREE_MAX_EMPRUNT) {
+            return joursEmprunt - DUREE_MAX_EMPRUNT;
+        }
+        return 0;
     }
 }

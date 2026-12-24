@@ -8,6 +8,7 @@ public class Enseignant extends Adherent {
 
     public Enseignant(int id, String nom, String prenom, String email, String departement) {
         super(id, nom, prenom, email);
+        this.departement = "Unknown";
         setDepartement(departement);
     }
 
@@ -15,8 +16,12 @@ public class Enseignant extends Adherent {
         return departement;
     }
 
-    public final void setDepartement(String departement) {
-        this.departement = Validation.texte(departement, "Department");
+    public void setDepartement(String departement) {
+        if (Validation.estTexteValide(departement)) {
+            this.departement = Validation.normaliser(departement);
+        } else {
+            System.out.println("Invalid department.");
+        }
     }
 
     @Override
