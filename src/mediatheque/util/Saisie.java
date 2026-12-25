@@ -29,8 +29,7 @@ public class Saisie {
         return valeur;
     }
 
-    // Part V - Read a complete line for every answer so that numeric input
-    // never leaves a pending newline. Invalid data repeats only this prompt.
+    
     public int entierPositif(String invite, String champ) {
         while (true) {
             String entree = ligne(invite);

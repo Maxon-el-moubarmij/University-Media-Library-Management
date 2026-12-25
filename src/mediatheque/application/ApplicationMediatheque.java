@@ -15,11 +15,7 @@ import mediatheque.util.ActionDocument;
 import mediatheque.util.Saisie;
 import mediatheque.util.Validation;
 
-/*
- * Part I - GestionMediatheque starts in mediatheque.application. The model
- * package defines documents, members and loans. The service package manages
- * the catalogue and rules. The util package handles input and validation.
- */
+
 public class ApplicationMediatheque {
 
     private static final String LIGNE = "============================================================";
@@ -62,7 +58,6 @@ public class ApplicationMediatheque {
         System.out.println("Goodbye.");
     }
 
-    // Part V - The 10 menu options follow the assignment order.
     private boolean traiter(String choix) {
         System.out.println();
         switch (choix) {

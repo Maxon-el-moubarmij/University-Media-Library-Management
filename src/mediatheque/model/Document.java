@@ -25,9 +25,7 @@ public abstract class Document implements Empruntable {
     private Emprunt emprunt;
     private final ArrayList<String> operations = new ArrayList<String>();
 
-    // Part III - All three constructors delegate to the same initialization path.
-    // Subclasses can call these protected constructors with super(...). Private
-    // fields remain accessible through the public methods that enforce validation.
+    
     protected Document(int code) {
         this(code, "Untitled");
     }
@@ -56,7 +54,6 @@ public abstract class Document implements Empruntable {
         return code;
     }
 
-    // Part II - final keeps the document identifier format identical in every subclass.
     public final String getIdentification() {
         return "DOC-" + code;
     }

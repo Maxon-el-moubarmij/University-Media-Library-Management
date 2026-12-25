@@ -4,13 +4,13 @@ import mediatheque.model.Adherent;
 import mediatheque.model.Empruntable;
 
 /*
- * Part II (questions 3-4) and Part VIII (questions 3-4)
- * class AutreRegle extends RegleEmprunt { }
- * javac reports "cannot inherit from final RegleEmprunt". The final modifier
- * prevents a subclass from hiding the static checks behind different rules.
- * javac also reports that the constructor is private. The static final int
- * constants fix the duration and loan limit for all calls to this class.
- */
+partie 2 question 4 (2eme)
+when i tried to create a subclass of RegleEmprunt two erors were reported:
+1. Error: cannot inherit from final RegleEmprunt
+2. Error: The type testHeritage cannot subclass the final class RegleEmprunt
+we cocnlude that creating a subclass of  a final class is not allowed in java and the final keyword is used to prevent inheritance of a class
+*/
+
 public final class RegleEmprunt {
 
     public static final int DUREE_MAX_EMPRUNT = 14;

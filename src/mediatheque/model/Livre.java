@@ -51,13 +51,6 @@ public class Livre extends Document {
         }
     }
 
-    /*
-     * Part II - Attempt to override a final method, question 5
-     * @Override public String getIdentification() { return "BOOK-" + getCode(); }
-     * javac rejects this override because Document.getIdentification() is final.
-     * Livre inherits it and can call it, but cannot change its implementation.
-     */
-
     @Override
     public void afficherDetails() {
         System.out.println("[BOOK]");

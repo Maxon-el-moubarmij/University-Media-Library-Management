@@ -11,8 +11,6 @@ import mediatheque.util.Validation;
 
 public class Mediatheque {
 
-    // Part II - One name belongs to the class. The static getter works before
-    // the application has constructed its first library.
     private static final String nomMediatheque = "USTHB University Media Library";
 
     private final ArrayList<Document> documents = new ArrayList<Document>();
@@ -74,17 +72,17 @@ public class Mediatheque {
         return null;
     }
 
-    /*
-     * Q (Part III) Overloading: several methods with the SAME name but DIFFERENT
-     * parameter lists. The compiler selects the signature from the argument types.
-     * For example, 101 selects the code search and "101" selects the title search.
-     * Changing only the return type cannot create another overload.
-     * Overriding: a subclass redefines an inherited method with the SAME signature;
-     * the version is chosen at run time from the real type of the object.
-     *
-     * Q (Part IV) null means "this reference points to no object"; calling a method
-     * on it throws NullPointerException. An instantiated object exists in memory and
-     * can be used. That is why every search result is tested before use.
+    /* question de part 3 
+    overloadibg means creating several methods with the same name but different parameters and the compiler selects the right method based
+    on the signature of the method and the arguments passed to it
+    overriding means redefining a method in a subclass with the same signature as the method in the superclass and the subclass 
+    method is called instead of the superclass method when invoked on an instance of the subclass
+    difference ? 
+    both allows using same method name, overloading is based on method signature and overriding is based on inheritance
+    */
+
+    /* *Q part IV
+    A null reference is a variable that does not point to any object in memory, while a properly instantiated object is an instance of a class that has been created and allocated memory.
      */
     public Document rechercherDocument(int code) {
         for (int i = 0; i < documents.size(); i++) {
@@ -298,7 +296,6 @@ public class Mediatheque {
         private final int totalRevues;
         private final int totalAdherents;
 
-        // At startup no Mediatheque instance is needed for the empty snapshot.
         public Statistiques() {
             this(0, 0, 0, 0);
         }
